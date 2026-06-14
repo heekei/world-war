@@ -3,7 +3,7 @@ import type { Cell, Nation, GameEvent, GameStatus } from '@/types/game';
 import { AI_NATION_CONFIGS, TERRAIN_TYPES, TERRAIN_WEIGHTS, BASE_INCOME, CITY_INCOME, CITY_POP_GROWTH } from '@/types/game';
 import { saveGame, loadGame, clearSavedGame } from '@/utils/storage';
 
-const GRID_SIZE = 20;
+const GRID_SIZE = 50;
 
 function generateMap(): Cell[][] {
   const grid: Cell[][] = [];
@@ -105,11 +105,11 @@ export function useGameState() {
 
     const allNations = [newPlayer, ...newAiNations];
     const startPositions = [
-      { id: 'player', x: 1, y: 1, size: 4 },
-      { id: 'ai1', x: 15, y: 1, size: 3 },
-      { id: 'ai2', x: 1, y: 15, size: 3 },
-      { id: 'ai3', x: 15, y: 15, size: 3 },
-      { id: 'ai4', x: 8, y: 8, size: 3 },
+      { id: 'player', x: 1, y: 1, size: 6 },
+      { id: 'ai1', x: 40, y: 1, size: 5 },
+      { id: 'ai2', x: 1, y: 40, size: 5 },
+      { id: 'ai3', x: 40, y: 40, size: 5 },
+      { id: 'ai4', x: 22, y: 22, size: 5 },
     ];
 
     startPositions.forEach(pos => {
@@ -620,8 +620,8 @@ export function useGameState() {
           const nationIncome = BASE_INCOME + nation.cities.length * CITY_INCOME + aiTerritoryBonus + aiCityBonus;
           nation.gold += nationIncome;
 
-          // AI Build City (BALANCED: 25%)
-          if (nation.gold >= 200 && nation.population >= 100 && Math.random() < 0.25) {
+          // AI Build City
+          if (nation.gold >= 200 && nation.population >= 100 && Math.random() < 1) {
             const borderCells: { x: number; y: number }[] = [];
             nation.territories.forEach(key => {
               const [tx, ty] = key.split(',').map(Number);
@@ -645,16 +645,16 @@ export function useGameState() {
             }
           }
 
-          // AI Recruit (BALANCED: 35%)
-          if (nation.gold >= 100 && nation.population >= 50 && Math.random() < 0.35) {
+          // AI Recruit
+          if (nation.gold >= 100 && nation.population >= 50 && Math.random() < 1) {
             const recruitCount = Math.min(50, Math.floor(nation.population * 0.2));
             nation.gold -= 100;
             nation.population -= recruitCount;
             nation.army += recruitCount;
           }
 
-          // AI Expand Territory (BALANCED: 25%)
-          if (nation.gold >= 150 && Math.random() < 0.25) {
+          // AI Expand Territory
+          if (nation.gold >= 150 && Math.random() < 1) {
             const borderCells: { x: number; y: number }[] = [];
             nation.territories.forEach(key => {
               const [tx, ty] = key.split(',').map(Number);
@@ -676,9 +676,9 @@ export function useGameState() {
             }
           }
 
-          // AI Attack Player (BALANCED: 25%)
+          // AI Attack Player
           const relationToPlayer = nation.relations.get(player.id) || 0;
-          if (relationToPlayer <= -30 && nation.army >= 20 && Math.random() < 0.25) {
+          if (relationToPlayer <= -30 && nation.army >= 10 && Math.random() < 1) {
             const enemyBorderCells: { x: number; y: number }[] = [];
             nation.territories.forEach(key => {
               const [tx, ty] = key.split(',').map(Number);
@@ -708,11 +708,11 @@ export function useGameState() {
             }
           }
 
-          // AI Attack AI (BALANCED: 15%)
+          // AI Attack AI
           aiNations.forEach(other => {
             if (other.id === nation.id) return;
             const rel = nation.relations.get(other.id) || 0;
-            if (rel <= -30 && nation.army >= 30 && Math.random() < 0.15) {
+            if (rel <= -30 && nation.army >= 10 && Math.random() < 1) {
               const enemyBorderCells: { x: number; y: number }[] = [];
               nation.territories.forEach(key => {
                 const [tx, ty] = key.split(',').map(Number);
